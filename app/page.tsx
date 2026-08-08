@@ -88,9 +88,9 @@ async function GestorasDestaque() {
       <h2 className="mb-4 font-mono text-xs uppercase tracking-wide text-ink-soft">
         Gestoras
       </h2>
-      <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {gestoras.map((g) => (
-          <li key={g.id} className="bg-surface">
+          <li key={g.id} className="rounded-sm border border-line bg-surface">
             <Link
               href={`/gestora/${g.slug}`}
               className="flex items-center gap-3 p-4 hover:bg-accent-soft"
