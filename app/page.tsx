@@ -1,24 +1,106 @@
-import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
+import { Avatar } from "@/components/avatar";
+import { Badge } from "@/components/badge";
+import { buscar, getGestorasDestaque } from "@/lib/queries";
 
-export default async function Home() {
-  const supabase = await createClient();
-  // Select simples (não head+count): requisições HEAD do PostgREST não
-  // trazem corpo, então erros de tabela ausente não são confiáveis via count.
-  const { data, error } = await supabase.from("gestora").select("id");
-  const count = data?.length ?? 0;
+const ROTULO_TIPO = {
+  gestor: "Gestor",
+  gestora: "Gestora",
+  fundo: "Fundo",
+  carta: "Carta",
+} as const;
+
+export default async function Home(props: PageProps<"/">) {
+  const searchParams = await props.searchParams;
+  const termo =
+    typeof searchParams.q === "string" ? searchParams.q.trim() : "";
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-1 flex-col items-center justify-center gap-4 px-4 text-center">
-      <h1 className="text-3xl font-semibold tracking-tight">Rastro</h1>
-      <p className="text-neutral-600">
-        Biblioteca curada de gestores de investimento. Fundação do projeto em
-        construção — páginas públicas vêm na próxima fatia.
-      </p>
-      <p className="rounded-md bg-neutral-100 px-3 py-2 font-mono text-sm text-neutral-700">
-        {error
-          ? `Supabase ainda não conectado ou migration pendente: ${error.message}`
-          : `Conexão com Supabase ok — ${count ?? 0} gestora(s) cadastrada(s).`}
-      </p>
+    <div className="mx-auto max-w-5xl px-4 py-12">
+      <section className="mb-12 max-w-2xl">
+        <p className="mb-3 font-mono text-xs uppercase tracking-wide text-accent">
+          Rastro
+        </p>
+        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight text-balance sm:text-4xl">
+          &ldquo;Você compra a cota, você compra o gestor.&rdquo;
+        </h1>
+        <p className="mt-4 text-ink-soft">
+          Biblioteca curada de gestores de investimento: trajetória, fundos e
+          o índice de cartas — sempre com link para a fonte original. Sem
+          resumo, sem nota, sem rentabilidade.
+        </p>
+      </section>
+
+      <hr className="regua-picotada mb-10" />
+
+      {termo ? (
+        <ResultadosBusca termo={termo} />
+      ) : (
+        <GestorasDestaque />
+      )}
     </div>
+  );
+}
+
+async function ResultadosBusca({ termo }: { termo: string }) {
+  const resultados = await buscar(termo);
+
+  return (
+    <section>
+      <h2 className="mb-4 font-mono text-sm text-ink-soft">
+        {resultados.length
+          ? `${resultados.length} resultado(s) para "${termo}"`
+          : `Nada encontrado para "${termo}"`}
+      </h2>
+      <ul className="divide-y divide-line">
+        {resultados.map((r, i) => (
+          <li key={i}>
+            <Link
+              href={r.href}
+              className="flex items-center gap-3 py-3 hover:text-accent"
+            >
+              <Badge>{ROTULO_TIPO[r.tipo]}</Badge>
+              <span className="font-medium">{r.titulo}</span>
+              {r.subtitulo && (
+                <span className="text-sm text-ink-soft">{r.subtitulo}</span>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+async function GestorasDestaque() {
+  const gestoras = await getGestorasDestaque();
+
+  if (gestoras.length === 0) {
+    return (
+      <p className="text-ink-soft">
+        Nenhuma gestora cadastrada ainda.
+      </p>
+    );
+  }
+
+  return (
+    <section>
+      <h2 className="mb-4 font-mono text-xs uppercase tracking-wide text-ink-soft">
+        Gestoras
+      </h2>
+      <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        {gestoras.map((g) => (
+          <li key={g.id} className="bg-surface">
+            <Link
+              href={`/gestora/${g.slug}`}
+              className="flex items-center gap-3 p-4 hover:bg-accent-soft"
+            >
+              <Avatar nome={g.nome} />
+              <span className="font-medium">{g.nome}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
