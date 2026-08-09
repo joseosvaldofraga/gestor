@@ -29,6 +29,9 @@ export function SiteHeader() {
           <Link href="/cartas" className="text-ink-soft hover:text-accent">
             Cartas
           </Link>
+          <Link href="/sobre" className="text-ink-soft hover:text-accent">
+            Sobre
+          </Link>
         </nav>
       </div>
     </header>

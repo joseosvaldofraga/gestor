@@ -2,7 +2,12 @@ import Link from "next/link";
 import { Badge } from "@/components/badge";
 import { ExternalLink } from "@/components/external-link";
 import { formatDataCompleta, ROTULO_CARTA_TIPO } from "@/lib/format";
-import { getCartas, getOpcoesFiltroCartas, type FiltroCartas } from "@/lib/queries";
+import {
+  getCartas,
+  getOpcoesFiltroCartas,
+  type CartaComGestora,
+  type FiltroCartas,
+} from "@/lib/queries";
 
 export const metadata = { title: "Cartas" };
 
@@ -29,12 +34,21 @@ export default async function CartasPage(props: PageProps<"/cartas">) {
 
   const pagina = filtro.pagina ?? 1;
   const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+  const filtroAtivo = Boolean(
+    filtro.gestoraSlug || filtro.gestorSlug || filtro.tipo || filtro.ano,
+  );
+  const grupos = agruparPorAno(cartas);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="mb-8 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-        Cartas
-      </h1>
+      <div className="mb-8 flex items-baseline justify-between gap-4">
+        <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+          Cartas
+        </h1>
+        <p className="font-mono text-xs text-ink-soft">
+          {total} carta{total === 1 ? "" : "s"}
+        </p>
+      </div>
 
       <form
         method="get"
@@ -65,40 +79,58 @@ export default async function CartasPage(props: PageProps<"/cartas">) {
           defaultValue={filtro.ano ?? ""}
           className="border border-line bg-paper px-2 py-1.5"
         />
-        <button
-          type="submit"
-          className="col-span-2 border border-accent bg-accent-soft px-2 py-1.5 text-accent sm:col-span-4"
-        >
-          Filtrar
-        </button>
+        <div className="col-span-2 flex items-center gap-3 sm:col-span-4">
+          <button
+            type="submit"
+            className="flex-1 border border-accent bg-accent-soft px-2 py-1.5 text-accent"
+          >
+            Filtrar
+          </button>
+          {filtroAtivo && (
+            <Link href="/cartas" className="text-ink-soft hover:text-accent">
+              limpar
+            </Link>
+          )}
+        </div>
       </form>
 
       {cartas.length === 0 ? (
-        <p className="text-ink-soft">Nenhuma carta encontrada com esses filtros.</p>
+        <p className="text-ink-soft">
+          {filtroAtivo
+            ? "Nenhuma carta encontrada com esses filtros."
+            : "Nenhuma carta cadastrada ainda."}
+        </p>
       ) : (
-        <ul className="divide-y divide-line">
-          {cartas.map((c) => (
-            <li key={c.id} className="flex items-start gap-3 py-3">
-              <Badge>{ROTULO_CARTA_TIPO[c.tipo]}</Badge>
-              <div className="min-w-0">
-                <ExternalLink href={c.url_original} className="font-medium hover:text-accent">
-                  {c.titulo}
-                </ExternalLink>
-                <p className="font-mono text-xs text-ink-soft">
-                  {formatDataCompleta(c.data_referencia)}
-                  {c.gestora && (
-                    <>
-                      {" · "}
-                      <Link href={`/gestora/${c.gestora.slug}`} className="hover:text-accent">
-                        {c.gestora.nome}
-                      </Link>
-                    </>
-                  )}
-                </p>
-              </div>
-            </li>
+        <div className="flex flex-col gap-8">
+          {grupos.map(([ano, doAno]) => (
+            <section key={ano}>
+              <h2 className="mb-2 font-mono text-xs text-ink-soft">{ano}</h2>
+              <ul className="divide-y divide-line">
+                {doAno.map((c) => (
+                  <li key={c.id} className="flex items-start gap-3 py-3">
+                    <Badge>{ROTULO_CARTA_TIPO[c.tipo]}</Badge>
+                    <div className="min-w-0">
+                      <ExternalLink href={c.url_original} className="font-medium hover:text-accent">
+                        {c.titulo}
+                      </ExternalLink>
+                      <p className="font-mono text-xs text-ink-soft">
+                        {formatDataCompleta(c.data_referencia)}
+                        {c.gestora && (
+                          <>
+                            {" · "}
+                            <Link href={`/gestora/${c.gestora.slug}`} className="hover:text-accent">
+                              {c.gestora.nome}
+                            </Link>
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
 
       {totalPaginas > 1 && (
@@ -128,4 +160,20 @@ function paginaHref(sp: Record<string, string | string[] | undefined>, pagina: n
   }
   params.set("pagina", String(pagina));
   return `/cartas?${params.toString()}`;
+}
+
+// Cartas já chegam ordenadas por data_referencia desc — só precisa
+// quebrar em grupos consecutivos por ano, sem reordenar nada.
+function agruparPorAno(cartas: CartaComGestora[]): [string, CartaComGestora[]][] {
+  const grupos: [string, CartaComGestora[]][] = [];
+  for (const c of cartas) {
+    const ano = c.data_referencia.slice(0, 4);
+    const grupoAtual = grupos[grupos.length - 1];
+    if (grupoAtual && grupoAtual[0] === ano) {
+      grupoAtual[1].push(c);
+    } else {
+      grupos.push([ano, [c]]);
+    }
+  }
+  return grupos;
 }
