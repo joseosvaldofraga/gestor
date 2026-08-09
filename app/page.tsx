@@ -96,7 +96,12 @@ async function GestorasDestaque() {
               className="flex items-center gap-3 p-4 hover:bg-accent-soft"
             >
               <Avatar nome={g.nome} />
-              <span className="font-medium">{g.nome}</span>
+              <span>
+                <span className="font-medium">{g.nome}</span>
+                {g.pais !== "Brasil" && (
+                  <span className="block font-mono text-xs text-ink-soft">{g.pais}</span>
+                )}
+              </span>
             </Link>
           </li>
         ))}

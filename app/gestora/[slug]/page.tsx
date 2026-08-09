@@ -28,6 +28,7 @@ export default async function GestoraPage(props: PageProps<"/gestora/[slug]">) {
             {gestora.nome}
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-ink-soft">
+            {gestora.pais !== "Brasil" && <span>{gestora.pais}</span>}
             {gestora.cnpj && <span>{formatCnpj(gestora.cnpj)}</span>}
             {gestora.site_url && (
               <ExternalLink href={gestora.site_url} className="hover:text-accent">

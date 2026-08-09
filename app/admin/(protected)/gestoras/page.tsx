@@ -31,6 +31,7 @@ export default async function GestorasPage() {
           <tr className="border-b border-line text-left font-mono text-xs uppercase text-ink-soft">
             <th className="py-2">Nome</th>
             <th className="py-2">Slug</th>
+            <th className="py-2">País</th>
             <th className="py-2">Ativo</th>
             <th className="py-2"></th>
           </tr>
@@ -40,6 +41,7 @@ export default async function GestorasPage() {
             <tr key={g.id} className="border-b border-line">
               <td className="py-2">{g.nome}</td>
               <td className="py-2 font-mono text-xs text-ink-soft">{g.slug}</td>
+              <td className="py-2">{g.pais}</td>
               <td className="py-2">{g.ativo ? "sim" : "não"}</td>
               <td className="py-2 text-right">
                 <div className="flex justify-end gap-3">

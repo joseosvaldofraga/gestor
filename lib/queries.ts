@@ -16,16 +16,19 @@ export type VinculoComGestor = Tables<"vinculo"> & {
 };
 
 export type CartaComGestora = Carta & {
-  gestora: Pick<Gestora, "slug" | "nome"> | null;
+  gestora: Pick<Gestora, "slug" | "nome" | "pais"> | null;
 };
 
 export async function getOpcoesFiltroCartas() {
   const supabase = await createClient();
-  const [{ data: gestoras }, { data: gestores }] = await Promise.all([
-    supabase.from("gestora").select("slug, nome").eq("ativo", true).order("nome"),
-    supabase.from("gestor").select("slug, nome").eq("ativo", true).order("nome"),
-  ]);
-  return { gestoras: gestoras ?? [], gestores: gestores ?? [] };
+  const [{ data: gestoras }, { data: gestores }, { data: paisesRaw }] =
+    await Promise.all([
+      supabase.from("gestora").select("slug, nome").eq("ativo", true).order("nome"),
+      supabase.from("gestor").select("slug, nome").eq("ativo", true).order("nome"),
+      supabase.from("gestora").select("pais").eq("ativo", true).order("pais"),
+    ]);
+  const paises = [...new Set((paisesRaw ?? []).map((p) => p.pais))];
+  return { gestoras: gestoras ?? [], gestores: gestores ?? [], paises };
 }
 
 export async function getGestorasDestaque(limit = 24) {
@@ -152,6 +155,7 @@ export async function getGestorBySlug(slug: string) {
 export type FiltroCartas = {
   gestoraSlug?: string;
   gestorSlug?: string;
+  pais?: string;
   ano?: number;
   tipo?: Carta["tipo"];
   pagina?: number;
@@ -176,11 +180,14 @@ export async function getCartas(filtro: FiltroCartas) {
   // join incluiria — só habilita filtrar por gestora.slug abaixo.
   let query = supabase
     .from("carta")
-    .select("*, gestora!inner(slug, nome)", { count: "exact" })
+    .select("*, gestora!inner(slug, nome, pais)", { count: "exact" })
     .order("data_referencia", { ascending: false });
 
   if (filtro.gestoraSlug) {
     query = query.eq("gestora.slug", filtro.gestoraSlug);
+  }
+  if (filtro.pais) {
+    query = query.eq("gestora.pais", filtro.pais);
   }
   if (gestoraIdDoGestor) {
     query = query.eq("gestora_id", gestoraIdDoGestor);

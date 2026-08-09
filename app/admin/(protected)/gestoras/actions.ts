@@ -9,6 +9,7 @@ function campos(formData: FormData) {
   return {
     slug: String(formData.get("slug") ?? "").trim(),
     nome: String(formData.get("nome") ?? "").trim(),
+    pais: String(formData.get("pais") ?? "").trim() || "Brasil",
     cnpj: String(formData.get("cnpj") ?? "").trim() || null,
     site_url: String(formData.get("site_url") ?? "").trim() || null,
     cartas_url: String(formData.get("cartas_url") ?? "").trim() || null,

@@ -22,12 +22,13 @@ export default async function CartasPage(props: PageProps<"/cartas">) {
   const filtro: FiltroCartas = {
     gestoraSlug: primeiro(sp.gestora) || undefined,
     gestorSlug: primeiro(sp.gestor) || undefined,
+    pais: primeiro(sp.pais) || undefined,
     ano: primeiro(sp.ano) ? Number(primeiro(sp.ano)) : undefined,
     tipo: (primeiro(sp.tipo) as FiltroCartas["tipo"]) || undefined,
     pagina: primeiro(sp.pagina) ? Number(primeiro(sp.pagina)) : 1,
   };
 
-  const [{ cartas, total }, { gestoras, gestores }] = await Promise.all([
+  const [{ cartas, total }, { gestoras, gestores, paises }] = await Promise.all([
     getCartas(filtro),
     getOpcoesFiltroCartas(),
   ]);
@@ -35,7 +36,7 @@ export default async function CartasPage(props: PageProps<"/cartas">) {
   const pagina = filtro.pagina ?? 1;
   const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   const filtroAtivo = Boolean(
-    filtro.gestoraSlug || filtro.gestorSlug || filtro.tipo || filtro.ano,
+    filtro.gestoraSlug || filtro.gestorSlug || filtro.pais || filtro.tipo || filtro.ano,
   );
   const grupos = agruparPorAno(cartas);
 
@@ -52,7 +53,7 @@ export default async function CartasPage(props: PageProps<"/cartas">) {
 
       <form
         method="get"
-        className="mb-8 grid grid-cols-2 gap-3 border border-line bg-surface p-4 font-mono text-sm sm:grid-cols-4"
+        className="mb-8 grid grid-cols-2 gap-3 border border-line bg-surface p-4 font-mono text-sm sm:grid-cols-5"
       >
         <select name="gestora" defaultValue={filtro.gestoraSlug ?? ""} className="border border-line bg-paper px-2 py-1.5">
           <option value="">Gestora</option>
@@ -64,6 +65,12 @@ export default async function CartasPage(props: PageProps<"/cartas">) {
           <option value="">Gestor</option>
           {gestores.map((g) => (
             <option key={g.slug} value={g.slug}>{g.nome}</option>
+          ))}
+        </select>
+        <select name="pais" defaultValue={filtro.pais ?? ""} className="border border-line bg-paper px-2 py-1.5">
+          <option value="">País</option>
+          {paises.map((p) => (
+            <option key={p} value={p}>{p}</option>
           ))}
         </select>
         <select name="tipo" defaultValue={filtro.tipo ?? ""} className="border border-line bg-paper px-2 py-1.5">
@@ -79,7 +86,7 @@ export default async function CartasPage(props: PageProps<"/cartas">) {
           defaultValue={filtro.ano ?? ""}
           className="border border-line bg-paper px-2 py-1.5"
         />
-        <div className="col-span-2 flex items-center gap-3 sm:col-span-4">
+        <div className="col-span-2 flex items-center gap-3 sm:col-span-5">
           <button
             type="submit"
             className="flex-1 border border-accent bg-accent-soft px-2 py-1.5 text-accent"
@@ -121,6 +128,7 @@ export default async function CartasPage(props: PageProps<"/cartas">) {
                             <Link href={`/gestora/${c.gestora.slug}`} className="hover:text-accent">
                               {c.gestora.nome}
                             </Link>
+                            {c.gestora.pais !== "Brasil" && ` · ${c.gestora.pais}`}
                           </>
                         )}
                       </p>

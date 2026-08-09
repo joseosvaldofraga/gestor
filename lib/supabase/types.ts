@@ -276,6 +276,7 @@ export type Database = {
           fonte_url: string
           id: string
           nome: string
+          pais: string
           site_url: string | null
           slug: string
         }
@@ -289,6 +290,7 @@ export type Database = {
           fonte_url: string
           id?: string
           nome: string
+          pais?: string
           site_url?: string | null
           slug: string
         }
@@ -302,6 +304,7 @@ export type Database = {
           fonte_url?: string
           id?: string
           nome?: string
+          pais?: string
           site_url?: string | null
           slug?: string
         }

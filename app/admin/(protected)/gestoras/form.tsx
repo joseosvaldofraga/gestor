@@ -19,7 +19,10 @@ export function GestoraForm({
       <Field label="Slug (minúsculo, com hífen, sem acento)" name="slug">
         <Input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={gestora?.slug} />
       </Field>
-      <Field label="CNPJ (só dígitos)" name="cnpj">
+      <Field label="País" name="pais">
+        <Input name="pais" defaultValue={gestora?.pais ?? "Brasil"} />
+      </Field>
+      <Field label="CNPJ (só dígitos — deixe vazio se gestora estrangeira)" name="cnpj">
         <Input name="cnpj" pattern="[0-9]{14}" defaultValue={gestora?.cnpj ?? ""} />
       </Field>
       <Field label="Site" name="site_url">
